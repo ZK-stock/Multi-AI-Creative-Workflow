@@ -21,3 +21,14 @@ Workflow baru: tambahkan satu baris `W(...)` pada modul di `data.js`.
 - Keyword microstock tidak berasal dari data pencarian. Cek satu per satu.
 - Data hanya ada di browser yang dipakai.
 - Google Whisk sudah dipindah ke Google Flow (30 April 2026), jadi tombolnya membuka Flow.
+
+
+## Pembaruan workflow (25 Desember 2026)
+- Setiap blok hasil menampilkan tujuan platform, petunjuk, tombol Copy, dan tombol Open.
+- Tombol Open menyalin isi blok yang dipilih lalu membuka platform tujuan.
+- Ditambahkan pemeriksaan kualitas berbasis aturan lokal (bukan AI/API).
+- Dracin Studio mendukung daftar karakter tambahan dan ringkasan episode sebelumnya untuk menjaga kesinambungan pada Master Prompt.
+- Navigasi bawah mobile: Home, Studio, Proyek, Pengaturan.
+- Penyempurnaan tampilan mobile untuk tombol, panel prompt, dan layar kecil.
+
+Catatan: generator tetap berbasis template lokal. Pengembangan cerita mendalam dan generasi gambar/video dilakukan di layanan eksternal melalui alur copy-paste; tidak ada klaim integrasi API langsung.
