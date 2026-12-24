@@ -137,9 +137,43 @@ function stock(c){
  return[{title:`Description (${desc.length}/200)`,text:desc},kb,{title:'CSV (Shutterstock)',text:csv([['Filename','Description','Keywords','Categories','Editorial','Mature content','illustration'],[file,desc,kw,'','no','no',/photo/i.test(style)?'no':'yes']])},note];
 }
 
+
+function dracin(c){
+ const {idea,style,ratio,cast,flow}=c,n=c.n,hero=cast[0]||{name:'Tokoh utama',look:c.f.charDesc||'ciri visual perlu ditetapkan'},other=cast[1]||{name:'Tokoh kedua',look:'ciri visual kontras dan konsisten'};
+ const beats=[['Cold open','Kejadian mengejutkan mengubah keadaan tokoh utama.'],['Pemicu','Perkenalkan tujuan, hubungan dan ketimpangan kekuasaan.'],['Konflik','Satu keputusan menimbulkan konsekuensi.'],['Rahasia','Ungkap petunjuk baru, sisakan pertanyaan lebih besar.'],['Tekanan','Tokoh memilih antara harga diri, cinta, keluarga atau keselamatan.'],['Titik balik','Tindakan mengubah hubungan atau arah konflik.'],['Konfrontasi','Hadapkan tokoh pada fakta yang dihindari.'],['Cliffhanger','Akhiri dengan pilihan, pengungkapan atau ancaman baru.']];
+ const beatsNow=Array.from({length:n},(_,i)=>beats[Math.min(7,Math.floor(i*8/n))]);
+ const character=[hero,other].map((x,i)=>`${x.name}\nIDENTITY LOCK: ${x.look}. Preserve face, eyes, skin tone, age appearance, hairstyle, body proportions, accessories and base costume in every scene.\nRole: ${i?'counterpart with independent goal, leverage and secret':'protagonist with desire, emotional wound, flaw and growth arc'}.\nVoice: distinct vocabulary, rhythm and emotional restraint.`).join('\n\n');
+ const scene=beatsNow.map((b,i)=>`SCENE ${i+1} — ${b[0]}\nStory beat: ${b[1]}\nAction: one visible action, one reaction and one emotional subtext.\nShot: ${pick(SHOTS,i+c.variant)}. Camera: ${pick(CAMERAS,i+c.variant)}. Lighting: ${pick(LIGHTS,i+c.variant)}.\nDialogue: natural Indonesian dialogue with character names, intention and subtext.\nIMAGE PROMPT (English): ${style} Chinese drama frame, ${ratio}; ${hero.name} (${hero.look}) and ${other.name} (${other.look}); preserve exact identity, costume, location and screen direction; cinematic composition, expressive acting, no text, subtitles or watermark.\nVIDEO PROMPT (English): Animate this exact frame. Preserve faces, hair, costumes, props, lighting and location. Animate only the described action with subtle camera movement. No morphing or identity drift. End on a frame that connects to the next scene.`).join('\n\n---\n\n');
+ return [
+ {title:'1. Series concept & logline',text:`Title: ${titleCase(clip(idea,70))}\nGenre: ${flow.name}\nVisual style: ${style}\nPremise: ${idea}\nLogline: When the secret behind "${idea}" disrupts their lives, ${hero.name} must pursue a clear goal while navigating love, loyalty, status and hidden truths.`},
+ {title:'2. Series bible — world & rules',text:'Define era, city, social hierarchy, family influence, institutions and central conflict. Establish 3–5 recurring locations with fixed architecture, palette, props and lighting. No unexplained time jumps, relationship changes, injuries, props or costume changes.'},
+ {title:'3. Character bible — identity locks',text:character+'\n\nAssign every additional character a stable ID (CHAR-03, CHAR-04...) and define their appearance before their first scene.'},
+ {title:'4. Relationship & secret map',text:'Public relationship: what outsiders believe.\nPrivate tension: what each character wants but refuses to say.\nPower balance: who has leverage and how it changes.\nCentral secret: plant at least two clues before revealing the truth.\nEmotional progression: distrust → cooperation → vulnerability → rupture → decision.'},
+ {title:'5. Season episode arc',text:Array.from({length:8},(_,i)=>`EPISODE ${String(i+1).padStart(2,'0')}\nPurpose: ${i===0?'introduce world, goal and disruption':i===7?'pay off the season question with emotional resolution':'advance one relationship and one plot thread'}.\nMain beat: ${beats[i][1]}\nNew information: add a concrete clue, reversal or consequence.\nCharacter shift: show change through behavior.\nEnding hook: a new question or irreversible choice.`).join('\n\n')},
+ {title:'6. Scene breakdown',text:beatsNow.map((b,i)=>`Scene ${i+1}: ${b[0]} — ${b[1]}`).join('\n')},
+ {title:'7. Storyboard + image/video prompts',text:scene},
+ {title:'8. Character reference prompts (English)',text:[hero,other].map(x=>`Production character reference sheet for ${x.name}: ${x.look}. Full-body front, side, back and three-quarter views, six facial expressions, neutral studio background, even lighting, fixed facial proportions and costume construction, no text or watermark. Canonical identity reference for all scenes.`).join('\n\n')},
+ {title:'9. Continuity ledger & last-frame handoff',text:'Track character IDs and appearance; current costume and change scene; relationship status; secrets known by each character; injuries and emotional consequences; location layout; recurring props; timeline.\nLAST FRAME: record character positions, gaze, hand positions, props, costume, lighting, camera angle and emotional state. The next scene begins from this exact state unless a transition is written.'},
+ {title:'10. Dialogue & voice direction',text:'Write natural Indonesian dialogue with distinct vocabulary, sentence length and rhythm. Add intention, subtext, emotion, intensity (1–5), pace and pauses. Avoid exposition dumps, generic filler and identical voices.'},
+ {title:'11. Negative prompt',text:'identity drift, different face, changing hairstyle, inconsistent costume, age shift, changing accessories, extra fingers, deformed hands, duplicate characters, flicker, morphing, inconsistent props or location, impossible screen direction, subtitles, text, watermark, logo, low resolution, blurry'}
+ ];
+}
+
 const BUILDERS={video,image,voice,story,social,stock};
 function generate(mod,flow,fields,variant=0){
- const c=context(mod,flow,fields,variant),blocks=BUILDERS[mod.type](c);
- const master=`Act as a professional ${mod.name.replace(' Studio','')} creator. Task: "${flow.name}".\nIdea: ${c.idea}\nStyle: ${c.style}. Aspect ratio: ${c.ratio}. Parts/scenes: ${c.n}.${c.lock?`\nCharacters (keep face, outfit and style identical everywhere): ${c.lock}`:''}\nInstruction: ${flow.rule}\nRewrite the draft below so it is specific to the idea, with natural, original writing. Keep the same section structure. Write narration and dialogue in ${c.f.lang==='English'?'English':'Indonesian'}; keep image/video prompts in English.\n\nDRAFT:\n${blocks.map(b=>`## ${b.title}\n${b.text}`).join('\n\n')}`;
+ const c=context(mod,flow,fields,variant),blocks=mod.id==='dracin'?dracin(c):BUILDERS[mod.type](c);
+ const master=`You are the showrunner, screenwriter, continuity supervisor and AI video production director for an original Chinese short-drama series.
+Expand the idea into specific, emotionally compelling, non-generic material. Use causal plot logic, distinct character voices, subtext, visual storytelling and meaningful reversals.
+TASK: ${flow.name}
+IDEA: ${c.idea}
+VISUAL STYLE: ${c.style}; ASPECT RATIO: ${c.ratio}; SCENES IN THIS BATCH: ${c.n}
+LANGUAGE: dialogue and narration in ${c.f.lang==='English'?'English':'Indonesian'}; image/video prompts in English.
+CHARACTER IDENTITY LOCKS:
+${c.lock||'Establish named characters and full visual descriptions before writing scenes.'}
+MANDATORY: maintain a coherent series bible; give each major character a goal, need, flaw, secret and distinct voice; preserve face, hair, age appearance, body proportions, costume and accessories; track relationships, secrets, props, injuries, locations and timeline; every scene needs cause, action, reaction and consequence; every episode ends with a meaningful hook; provide a continuity ledger and last-frame handoff; make every image/video prompt self-contained for Google Flow or other video tools.
+Use the draft as a starting structure, then write fully developed, idea-specific content. Do not leave placeholders where actual story content is required.
+
+DRAFT:
+${blocks.map(b=>`## ${b.title}\n${b.text}`).join('\n\n')}`;
  return blocks.concat({title:'Master prompt (tempel ke ChatGPT / Gemini / Grok)',text:master,master:true});
 }
